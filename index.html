@@ -177,13 +177,12 @@
     --fx-coin: #f0a830 #8f5c14 #fff4d6;
     --fx-suits: #e2572b #fff4e6;
   }
-  /* string lights: North Pole alternates red, green and gold; the others alternate --brass and --neon */
   [data-theme="north-pole"] .bulb:nth-child(3n+1) { --brass-bright: #ff8a8a; --brass: #e63946; --brass-dark: #7a1020; }
   [data-theme="north-pole"] .bulb:nth-child(3n+2) { --brass-bright: #8ff0ab; --brass: #2ecc5f; --brass-dark: #0d6b2c; }
   :is([data-theme="spring"], [data-theme="summer"], [data-theme="spooky"], [data-theme="harvest"]) .bulb:nth-child(2n) {
     --brass-bright: var(--neon-glow); --brass: var(--neon); --brass-dark: var(--neon-deep);
   }
-  /* falling snow, petals and leaves: the tile sizes divide 360px, so a 360px slide loops without a seam */
+  /* falling snow, petals and leaves: the tile heights divide 360px, so a 360px slide loops without a seam */
   :is([data-theme="north-pole"], [data-theme="spring"], [data-theme="harvest"]) body::after {
     content: "";
     position: fixed;
@@ -191,6 +190,7 @@
     pointer-events: none;
     z-index: 2;
     opacity: 0.55;
+    background-size: 180px 180px, 240px 120px, 360px 360px;
     animation: fall 14s linear infinite;
   }
   [data-theme="north-pole"] body::after {
@@ -205,7 +205,6 @@
       radial-gradient(4px 2.5px at 50px 60px, #ffc4dc 50%, transparent 51%),
       radial-gradient(3px 4px at 140px 30px, #ffe3ee 50%, transparent 51%),
       radial-gradient(4.5px 3px at 260px 200px, #ffb0cf 50%, transparent 51%);
-    background-size: 180px 180px, 240px 240px, 360px 360px;
     animation-duration: 20s;
   }
   [data-theme="harvest"] body::after {
@@ -214,7 +213,6 @@
       radial-gradient(5px 3px at 60px 80px, #e2572b 50%, transparent 51%),
       radial-gradient(3.5px 5px at 170px 40px, #f0a830 50%, transparent 51%),
       radial-gradient(5px 3.5px at 290px 250px, #a0461a 50%, transparent 51%);
-    background-size: 180px 180px, 240px 240px, 360px 360px;
     animation-duration: 18s;
   }
   @keyframes fall { to { transform: translateY(360px); } }
