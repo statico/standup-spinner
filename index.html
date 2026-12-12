@@ -42,7 +42,7 @@
     --fx-suits: #ff2f5e #f6ecd2;
     --cell-h: 40px;
   }
-  [data-theme="christmas"] {
+  [data-theme="north-pole"] {
     --felt-glow: #7a1626;
     --felt-1: #4a0c16;
     --felt-2: #22050a;
@@ -69,25 +69,156 @@
     --fx-coin: #ffd166 #a9760f #fff8e1;
     --fx-suits: #e63946 #f8fbff;
   }
-  [data-theme="christmas"] .bulb:nth-child(3n+1) { --brass-bright: #ff8a8a; --brass: #e63946; --brass-dark: #7a1020; }
-  [data-theme="christmas"] .bulb:nth-child(3n+2) { --brass-bright: #8ff0ab; --brass: #2ecc5f; --brass-dark: #0d6b2c; }
-  /* light snowfall: the tile sizes divide 360px, so a 360px slide loops without a seam */
-  [data-theme="christmas"] body::after {
+  [data-theme="spring"] {
+    --felt-glow: #5a2c4a;
+    --felt-1: #3a182f;
+    --felt-2: #1c0916;
+    --frame-1: #10261a;
+    --frame-2: #1a3a28;
+    --brass: #9fe0b4;
+    --brass-bright: #d4f7de;
+    --brass-dark: #4f8a63;
+    --neon: #ff9ec7;
+    --neon-glow: #ffd1e4;
+    --neon-deep: #c4568a;
+    --neon-shadow: #7a2a52;
+    --danger: #ff4d6d;
+    --danger-glow: #ff9aa8;
+    --cream: #fff7fb;
+    --ink: #1c0916;
+    --win: #b5f5c8;
+    --fx-confetti: #ff9ec7 #9fe0b4 #fff3a8 #fff7fb #c9b3ff;
+    --fx-fireworks: #ff9ec7 #9fe0b4 #fff3a8 #c9b3ff #fff7fb #9ad7ff;
+    --fx-good: #9fe0b4 #fff3a8 #fff7fb;
+    --fx-bad: #ff4d6d #c4568a #8a8a8a;
+    --fx-gold: #fff3a8 #fffbe0;
+    --fx-neon: #ff9ec7 #ffd1e4;
+    --fx-coin: #fff3a8 #b59a3a #fffbe0;
+    --fx-suits: #ff9ec7 #fff7fb;
+  }
+  [data-theme="summer"] {
+    --felt-glow: #0e5a7a;
+    --felt-1: #083a55;
+    --felt-2: #031c2c;
+    --frame-1: #3a2a14;
+    --frame-2: #54401f;
+    --brass: #f2d49b;
+    --brass-bright: #fff0c9;
+    --brass-dark: #a3824a;
+    --neon: #ff8c42;
+    --neon-glow: #ffc08f;
+    --neon-deep: #c4501a;
+    --neon-shadow: #7a2e0c;
+    --danger: #ff3b5c;
+    --danger-glow: #ff93a5;
+    --cream: #f4fbff;
+    --ink: #031c2c;
+    --win: #5fe3c0;
+    --fx-confetti: #ff8c42 #f2d49b #5fe3c0 #f4fbff #ffd23f;
+    --fx-fireworks: #ff8c42 #ffd23f #5fe3c0 #7ad0ff #f4fbff #ff5e7a;
+    --fx-good: #5fe3c0 #ffd23f #f4fbff;
+    --fx-bad: #ff3b5c #ff8c42 #8a8a8a;
+    --fx-gold: #ffd23f #fff6c9;
+    --fx-neon: #ff8c42 #ffc08f;
+    --fx-coin: #ffd23f #a9760f #fff6c9;
+    --fx-suits: #ff8c42 #f4fbff;
+  }
+  [data-theme="spooky"] {
+    --felt-glow: #3b1a52;
+    --felt-1: #1e0c2c;
+    --felt-2: #0b0410;
+    --frame-1: #0a0a0a;
+    --frame-2: #1a1a1a;
+    --brass: #ff9a2e;
+    --brass-bright: #ffc46b;
+    --brass-dark: #9a5410;
+    --neon: #b46cff;
+    --neon-glow: #d9b3ff;
+    --neon-deep: #6a2bb0;
+    --neon-shadow: #3d1470;
+    --danger: #ff3b3b;
+    --danger-glow: #ff8f8f;
+    --cream: #f3ecff;
+    --ink: #0b0410;
+    --win: #9cff6b;
+    --fx-confetti: #ff9a2e #b46cff #9cff6b #f3ecff #1a1a1a;
+    --fx-fireworks: #ff9a2e #b46cff #9cff6b #f3ecff #ffc46b;
+    --fx-good: #9cff6b #ff9a2e #f3ecff;
+    --fx-bad: #ff3b3b #6a2bb0 #8a8a8a;
+    --fx-gold: #ffc46b #fff0d9;
+    --fx-neon: #b46cff #d9b3ff;
+    --fx-coin: #ffc46b #9a5410 #fff0d9;
+    --fx-suits: #ff9a2e #f3ecff;
+  }
+  [data-theme="harvest"] {
+    --felt-glow: #5a3218;
+    --felt-1: #3a1e0c;
+    --felt-2: #1c0e05;
+    --frame-1: #2a1405;
+    --frame-2: #3d2009;
+    --brass: #f0a830;
+    --brass-bright: #ffd27a;
+    --brass-dark: #8f5c14;
+    --neon: #e2572b;
+    --neon-glow: #ff9a76;
+    --neon-deep: #9a2f10;
+    --neon-shadow: #5c1a08;
+    --danger: #ff3b3b;
+    --danger-glow: #ff9a9a;
+    --cream: #fff4e6;
+    --ink: #1c0e05;
+    --win: #b5d65a;
+    --fx-confetti: #e2572b #f0a830 #b5d65a #fff4e6 #8f5c14;
+    --fx-fireworks: #e2572b #f0a830 #b5d65a #ffd27a #fff4e6;
+    --fx-good: #b5d65a #f0a830 #fff4e6;
+    --fx-bad: #ff3b3b #9a2f10 #8a8a8a;
+    --fx-gold: #ffd27a #fff4d6;
+    --fx-neon: #e2572b #ff9a76;
+    --fx-coin: #f0a830 #8f5c14 #fff4d6;
+    --fx-suits: #e2572b #fff4e6;
+  }
+  /* string lights: North Pole alternates red, green and gold; the others alternate --brass and --neon */
+  [data-theme="north-pole"] .bulb:nth-child(3n+1) { --brass-bright: #ff8a8a; --brass: #e63946; --brass-dark: #7a1020; }
+  [data-theme="north-pole"] .bulb:nth-child(3n+2) { --brass-bright: #8ff0ab; --brass: #2ecc5f; --brass-dark: #0d6b2c; }
+  :is([data-theme="spring"], [data-theme="summer"], [data-theme="spooky"], [data-theme="harvest"]) .bulb:nth-child(2n) {
+    --brass-bright: var(--neon-glow); --brass: var(--neon); --brass-dark: var(--neon-deep);
+  }
+  /* falling snow, petals and leaves: the tile sizes divide 360px, so a 360px slide loops without a seam */
+  :is([data-theme="north-pole"], [data-theme="spring"], [data-theme="harvest"]) body::after {
     content: "";
     position: fixed;
     inset: -360px 0 0;
     pointer-events: none;
     z-index: 2;
     opacity: 0.55;
+    animation: fall 14s linear infinite;
+  }
+  [data-theme="north-pole"] body::after {
     background-image:
       radial-gradient(2px 2px at 30px 40px, #fff 50%, transparent 51%),
       radial-gradient(1.5px 1.5px at 80px 140px, #fff 50%, transparent 51%),
       radial-gradient(2.5px 2.5px at 200px 90px, #fff 50%, transparent 51%);
     background-size: 120px 120px, 180px 180px, 360px 360px;
-    animation: snow 14s linear infinite;
   }
-  @keyframes snow { to { transform: translateY(360px); } }
-  @media (prefers-reduced-motion: reduce) { [data-theme="christmas"] body::after { animation: none; } }
+  [data-theme="spring"] body::after {
+    background-image:
+      radial-gradient(4px 2.5px at 50px 60px, #ffc4dc 50%, transparent 51%),
+      radial-gradient(3px 4px at 140px 30px, #ffe3ee 50%, transparent 51%),
+      radial-gradient(4.5px 3px at 260px 200px, #ffb0cf 50%, transparent 51%);
+    background-size: 180px 180px, 240px 240px, 360px 360px;
+    animation-duration: 20s;
+  }
+  [data-theme="harvest"] body::after {
+    opacity: 0.45;
+    background-image:
+      radial-gradient(5px 3px at 60px 80px, #e2572b 50%, transparent 51%),
+      radial-gradient(3.5px 5px at 170px 40px, #f0a830 50%, transparent 51%),
+      radial-gradient(5px 3.5px at 290px 250px, #a0461a 50%, transparent 51%);
+    background-size: 180px 180px, 240px 240px, 360px 360px;
+    animation-duration: 18s;
+  }
+  @keyframes fall { to { transform: translateY(360px); } }
+  @media (prefers-reduced-motion: reduce) { [data-theme] body::after { animation: none; } }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -813,7 +944,55 @@
       party: ["🎉", "🥳", "🎊", "🍾", "⭐", "🙌", "🏁", "💥"],
     },
     {
-      id: "christmas", label: "🎄 Christmas",
+      id: "spring", label: "🌸 Spring",
+      taglines: [
+        "Fresh start · who goes first?",
+        "Spring forward · updates only",
+        "No weeds in the backlog",
+        "Plant it today · ship by summer",
+        "Spring cleaning for blockers",
+        "Short and sweet as a petal",
+      ],
+      party: ["🌸", "🌷", "🌼", "🐣", "🦋", "🌱", "🐝", "🌈"],
+    },
+    {
+      id: "summer", label: "🏖️ Summer",
+      taglines: [
+        "Surf's up · who goes first?",
+        "Catch the wave · updates only",
+        "No blockers on the beach",
+        "Sunscreen on · keep it short",
+        "Too hot for long updates",
+        "Beach by the end of the hour",
+      ],
+      party: ["🏖️", "🌞", "🌊", "🍉", "🍦", "🕶️", "🐚", "🌴"],
+    },
+    {
+      id: "spooky", label: "🎃 Spooky",
+      taglines: [
+        "Trick or treat · who goes first?",
+        "Something wicked · updates only",
+        "No ghosts in the backlog",
+        "Beware the deadline",
+        "Do not wake the legacy code",
+        "Out before the witching hour",
+      ],
+      party: ["🎃", "👻", "🦇", "🕷️", "🕸️", "💀", "🍬", "🌕"],
+    },
+    {
+      id: "harvest", label: "🍂 Harvest",
+      taglines: [
+        "Harvest time · who goes first?",
+        "Reap what you shipped",
+        "Leave the blockers behind",
+        "Gather round · updates only",
+        "Fall back · keep it short",
+        "Pie by the end of the hour",
+      ],
+      party: ["🍂", "🍁", "🌽", "🥧", "🍎", "🌰", "🦃", "🍯"],
+    },
+    {
+      id: "north-pole", label: "❄️ North Pole",
       taglines: [
         "Ho ho ho · who goes first?",
         "Making a list · checking it twice",
