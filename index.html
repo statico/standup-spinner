@@ -39,6 +39,7 @@
     --fx-gold: #ffd479 #fff3c4;
     --fx-neon: #ff2f5e #ff7aa0;
     --fx-coin: #ffcf3f #a9760f #fff3c4;
+    --fx-suits: #ff2f5e #f6ecd2;
     --cell-h: 40px;
   }
   [data-theme="christmas"] {
@@ -66,8 +67,8 @@
     --fx-gold: #ffd166 #fff8e1;
     --fx-neon: #2ecc5f #8ff0ab;
     --fx-coin: #ffd166 #a9760f #fff8e1;
+    --fx-suits: #e63946 #f8fbff;
   }
-  /* string lights alternate red, green and gold */
   [data-theme="christmas"] .bulb:nth-child(3n+1) { --brass-bright: #ff8a8a; --brass: #e63946; --brass-dark: #7a1020; }
   [data-theme="christmas"] .bulb:nth-child(3n+2) { --brass-bright: #8ff0ab; --brass: #2ecc5f; --brass-dark: #0d6b2c; }
   /* light snowfall: the tile sizes divide 360px, so a 360px slide loops without a seam */
@@ -390,7 +391,7 @@
     flex: none;
     transition: background 0.15s, color 0.15s, transform 0.08s;
   }
-  .del:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .del:hover:not(:disabled) { background: var(--danger); color: #fff; border-color: var(--danger); }
   .del:active { transform: scale(0.9); }
 
   .superlatives {
@@ -911,16 +912,18 @@
 
   // people who leave or sit out drop from the order, and the positions renumber
   function removeFromOrder(id) {
-    if (!state.result || !state.result.some((r) => r.id === id)) return;
+    const gone = state.result && state.result.find((r) => r.id === id);
+    if (!gone) return;
     state.result = state.result.filter((r) => r.id !== id);
     if (state.result.length === 0) state.result = null;
     renderResult();
+    if (!gone.done && state.result && state.result.every((r) => r.done)) celebrate();
   }
 
-  // roster changes wait for the reels to land; returns whether the name was added
+  // roster changes wait for the reels to land, because finishSpin writes the drawn order over state.result
   function addName(raw) {
     const name = raw.trim();
-    if (!name || spinning) return false;
+    if (!name || spinning) return;
     const p = { id: uid(), name, enabled: true };
     state.roster.push(p);
     addToOrder(p);
@@ -936,7 +939,6 @@
     updateRosterCount();
     updateControls();
     renderSuperlatives();
-    return true;
   }
 
   function deleteName(id) {
@@ -957,12 +959,10 @@
 
   function toggleEnabled(id) {
     const p = state.roster.find((x) => x.id === id);
-    if (!p) return;
-    if (!spinning) {
-      p.enabled = !p.enabled;
-      if (p.enabled) addToOrder(p); else removeFromOrder(p.id);
-      save();
-    }
+    if (!p || spinning) return;
+    p.enabled = !p.enabled;
+    if (p.enabled) addToOrder(p); else removeFromOrder(p.id);
+    save();
     // touch only the affected row — avoids re-rendering (and re-animating) the whole list
     const li = rosterList.querySelector('.roster-item[data-id="' + id + '"]');
     if (li) {
@@ -975,7 +975,6 @@
     }
     updateRosterCount();
     updateControls();
-    if (spinning) return; // the checkbox already flipped itself; the sync above put it back
     if (li) popAt(li.querySelector(".check"), fx(p.enabled ? "good" : "bad"), p.enabled ? 18 : 10);
     if (p.enabled) blip(520, 880, "triangle", 0.12); else blip(420, 200, "sine", 0.15);
   }
@@ -1193,7 +1192,6 @@
   }
 
   // ---------- the SPIN ----------
-
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -1286,7 +1284,6 @@
     spinning = false;
     state.result = order;
     order.forEach((r, i) => {
-      if (!state.roster.some((p) => p.id === r.id)) return; // removed mid-spin
       const s = state.stats[r.id] || (state.stats[r.id] = { spins: 0, first: 0, last: 0 });
       s.spins++;
       if (i === 0) s.first++;
@@ -1413,7 +1410,6 @@
   const pick = (arr) => arr[randInt(arr.length)];
 
   function spawn(p) {
-    if (p.kind === "coin") p.colors = p.colors || fx("coin");
     p.life = 0;
     p.maxLife = p.maxLife || 400;
     p.vx = p.vx || 0;
@@ -1536,11 +1532,11 @@
 
   // ---------- overlay + screen shake ----------
   let bigmsgTimer = null;
-  function showBigMsg(text, theme) {
+  function showBigMsg(text, kind) {
     bigmsg.textContent = text;
     bigmsg.className = "";
     void bigmsg.offsetWidth; // reflow so the animation restarts
-    bigmsg.className = "show" + (theme ? " " + theme : "");
+    bigmsg.className = "show" + (kind ? " " + kind : "");
     clearTimeout(bigmsgTimer);
     bigmsgTimer = setTimeout(() => { bigmsg.className = ""; }, 2200);
   }
@@ -1796,7 +1792,7 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest("button, input, select, li, .line, .bulb, h1, .tagline, .credit, .stars, .panel-title")) return;
     feltClicks++;
-    const [red, black] = [fx("bad")[0], fx("good").at(-1)];
+    const [red, black] = fx("suits");
     blip(2200, 900, "square", 0.04, 0.05);
     setTimeout(() => blip(1800, 800, "square", 0.04, 0.04), 50); // chip clack
     for (let i = 0; i < 6; i++) {
@@ -1811,8 +1807,9 @@
     if (feltClicks % 13 === 0) {
       showBigMsg("🍀 LUCKY 13 🍀", "star");
       coinChime();
+      const colors = fx("coin");
       for (let i = 0; i < 30; i++) spawn({
-        kind: "coin", x: e.clientX, y: e.clientY,
+        kind: "coin", colors, x: e.clientX, y: e.clientY,
         vx: rand(-7, 7), vy: rand(-16, -6), g: 0.6, drag: 0.99,
         size: rand(8, 14), phase: rand(0, 6), maxLife: 200,
       });
@@ -1833,9 +1830,9 @@
   });
 
   // ---------- events ----------
-  addBtn.addEventListener("click", () => { if (addName(nameInput.value)) nameInput.value = ""; nameInput.focus(); });
+  addBtn.addEventListener("click", () => { addName(nameInput.value); nameInput.value = ""; nameInput.focus(); });
   nameInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && addName(nameInput.value)) nameInput.value = "";
+    if (e.key === "Enter") { addName(nameInput.value); nameInput.value = ""; }
   });
   spinBtn.addEventListener("click", () => {
     if (!spinning) { popAt(spinBtn, fx("confetti"), 30); blip(180, 60, "sawtooth", 0.25, 0.08); }
