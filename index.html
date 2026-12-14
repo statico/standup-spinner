@@ -264,6 +264,8 @@
   }
   /* the red x would vanish on the red page, so it sits on a white chip */
   [data-theme="hot-dog-stand"] .del { background: var(--cream); border-color: var(--ink); }
+  /* light text vanishes on the yellow reel frame; the neonblink keyframes read these variables, so set them, not color alone */
+  [data-theme="hot-dog-stand"] .placeholder-msg { color: var(--ink); --brass: var(--ink); --brass-bright: var(--ink); --neon: var(--ink); }
   [data-theme="hot-dog-stand"] .bulb:nth-child(2n) { --brass: #ffffff; --brass-dark: #8a8a8a; }
   [data-theme="north-pole"] .bulb:nth-child(3n+1) { --brass-bright: #ff8a8a; --brass: #e63946; --brass-dark: #7a1020; }
   [data-theme="north-pole"] .bulb:nth-child(3n+2) { --brass-bright: #8ff0ab; --brass: #2ecc5f; --brass-dark: #0d6b2c; }
