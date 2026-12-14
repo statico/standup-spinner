@@ -4,22 +4,321 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Standup Spinner</title>
+<script>
+  // set the saved theme before first paint so a reload never flashes the default colors
+  try { document.documentElement.dataset.theme = localStorage.getItem("standup-spinner-theme") || "casino"; } catch (e) { /* ignore */ }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Monoton&family=Bungee&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <style>
+  /* themes: :root is the casino theme; a new theme is one [data-theme] block plus one THEMES entry in the script.
+     The --fx-* lists are particle colors that the script reads. */
   :root {
+    --felt-glow: #14422c;
     --felt-1: #0a2a1c;
     --felt-2: #04150d;
+    --frame-1: #1a0d05;
+    --frame-2: #2a1608;
     --brass: #d9a441;
     --brass-bright: #ffd479;
     --brass-dark: #8a6320;
     --neon: #ff2f5e;
     --neon-glow: #ff7aa0;
+    --neon-deep: #b01038;
+    --neon-shadow: #7a0c28;
+    --spin-ink: #ffffff;
+    --danger: #ff2f5e;
+    --danger-glow: #ff7aa0;
     --cream: #f6ecd2;
     --ink: #0a1410;
     --win: #46e08a;
+    --fx-confetti: #ffd479 #ff2f5e #46e08a #f6ecd2 #d9a441;
+    --fx-fireworks: #ffd479 #ff2f5e #46e08a #7ad0ff #f6ecd2 #ff9f40;
+    --fx-good: #46e08a #ffd479 #f6ecd2;
+    --fx-bad: #ff2f5e #ff9f40 #8a8a8a;
+    --fx-gold: #ffd479 #fff3c4;
+    --fx-neon: #ff2f5e #ff7aa0;
+    --fx-coin: #ffcf3f #a9760f #fff3c4;
+    --fx-suits: #ff2f5e #f6ecd2;
+    --cell-h: 40px;
   }
+  [data-theme="north-pole"] {
+    --felt-glow: #7a1626;
+    --felt-1: #4a0c16;
+    --felt-2: #22050a;
+    --frame-1: #062012;
+    --frame-2: #0c321c;
+    --brass: #e6b84f;
+    --brass-bright: #ffe08a;
+    --brass-dark: #8f6a1e;
+    --neon: #2ecc5f;
+    --neon-glow: #8ff0ab;
+    --neon-deep: #0d6b2c;
+    --neon-shadow: #08451c;
+    --danger: #e63946;
+    --danger-glow: #ff8a8a;
+    --cream: #f8fbff;
+    --ink: #22050a;
+    --win: #7be495;
+    --fx-confetti: #e63946 #2ecc5f #ffd166 #f8fbff #1d7a3a;
+    --fx-fireworks: #e63946 #2ecc5f #ffd166 #f8fbff #9ad7ff;
+    --fx-good: #2ecc5f #ffd166 #f8fbff;
+    --fx-bad: #e63946 #b3001b #8a8a8a;
+    --fx-gold: #ffd166 #fff8e1;
+    --fx-neon: #2ecc5f #8ff0ab;
+    --fx-coin: #ffd166 #a9760f #fff8e1;
+    --fx-suits: #e63946 #f8fbff;
+  }
+  [data-theme="spring"] {
+    --felt-glow: #5a2c4a;
+    --felt-1: #3a182f;
+    --felt-2: #1c0916;
+    --frame-1: #10261a;
+    --frame-2: #1a3a28;
+    --brass: #9fe0b4;
+    --brass-bright: #d4f7de;
+    --brass-dark: #4f8a63;
+    --neon: #ff9ec7;
+    --neon-glow: #ffd1e4;
+    --neon-deep: #c4568a;
+    --neon-shadow: #7a2a52;
+    --danger: #ff4d6d;
+    --danger-glow: #ff9aa8;
+    --cream: #fff7fb;
+    --ink: #1c0916;
+    --win: #b5f5c8;
+    --fx-confetti: #ff9ec7 #9fe0b4 #fff3a8 #fff7fb #c9b3ff;
+    --fx-fireworks: #ff9ec7 #9fe0b4 #fff3a8 #c9b3ff #fff7fb #9ad7ff;
+    --fx-good: #9fe0b4 #fff3a8 #fff7fb;
+    --fx-bad: #ff4d6d #c4568a #8a8a8a;
+    --fx-gold: #fff3a8 #fffbe0;
+    --fx-neon: #ff9ec7 #ffd1e4;
+    --fx-coin: #fff3a8 #b59a3a #fffbe0;
+    --fx-suits: #ff9ec7 #fff7fb;
+  }
+  [data-theme="summer"] {
+    --felt-glow: #0e5a7a;
+    --felt-1: #083a55;
+    --felt-2: #031c2c;
+    --frame-1: #3a2a14;
+    --frame-2: #54401f;
+    --brass: #f2d49b;
+    --brass-bright: #fff0c9;
+    --brass-dark: #a3824a;
+    --neon: #ff8c42;
+    --neon-glow: #ffc08f;
+    --neon-deep: #c4501a;
+    --neon-shadow: #7a2e0c;
+    --danger: #ff3b5c;
+    --danger-glow: #ff93a5;
+    --cream: #f4fbff;
+    --ink: #031c2c;
+    --win: #5fe3c0;
+    --fx-confetti: #ff8c42 #f2d49b #5fe3c0 #f4fbff #ffd23f;
+    --fx-fireworks: #ff8c42 #ffd23f #5fe3c0 #7ad0ff #f4fbff #ff5e7a;
+    --fx-good: #5fe3c0 #ffd23f #f4fbff;
+    --fx-bad: #ff3b5c #ff8c42 #8a8a8a;
+    --fx-gold: #ffd23f #fff6c9;
+    --fx-neon: #ff8c42 #ffc08f;
+    --fx-coin: #ffd23f #a9760f #fff6c9;
+    --fx-suits: #ff8c42 #f4fbff;
+  }
+  [data-theme="spooky"] {
+    --felt-glow: #3b1a52;
+    --felt-1: #1e0c2c;
+    --felt-2: #0b0410;
+    --frame-1: #0a0a0a;
+    --frame-2: #1a1a1a;
+    --brass: #ff9a2e;
+    --brass-bright: #ffc46b;
+    --brass-dark: #9a5410;
+    --neon: #b46cff;
+    --neon-glow: #d9b3ff;
+    --neon-deep: #6a2bb0;
+    --neon-shadow: #3d1470;
+    --danger: #ff3b3b;
+    --danger-glow: #ff8f8f;
+    --cream: #f3ecff;
+    --ink: #0b0410;
+    --win: #9cff6b;
+    --fx-confetti: #ff9a2e #b46cff #9cff6b #f3ecff #1a1a1a;
+    --fx-fireworks: #ff9a2e #b46cff #9cff6b #f3ecff #ffc46b;
+    --fx-good: #9cff6b #ff9a2e #f3ecff;
+    --fx-bad: #ff3b3b #6a2bb0 #8a8a8a;
+    --fx-gold: #ffc46b #fff0d9;
+    --fx-neon: #b46cff #d9b3ff;
+    --fx-coin: #ffc46b #9a5410 #fff0d9;
+    --fx-suits: #ff9a2e #f3ecff;
+  }
+  [data-theme="harvest"] {
+    --felt-glow: #5a3218;
+    --felt-1: #3a1e0c;
+    --felt-2: #1c0e05;
+    --frame-1: #2a1405;
+    --frame-2: #3d2009;
+    --brass: #f0a830;
+    --brass-bright: #ffd27a;
+    --brass-dark: #8f5c14;
+    --neon: #e2572b;
+    --neon-glow: #ff9a76;
+    --neon-deep: #9a2f10;
+    --neon-shadow: #5c1a08;
+    --danger: #ff3b3b;
+    --danger-glow: #ff9a9a;
+    --cream: #fff4e6;
+    --ink: #1c0e05;
+    --win: #b5d65a;
+    --fx-confetti: #e2572b #f0a830 #b5d65a #fff4e6 #8f5c14;
+    --fx-fireworks: #e2572b #f0a830 #b5d65a #ffd27a #fff4e6;
+    --fx-good: #b5d65a #f0a830 #fff4e6;
+    --fx-bad: #ff3b3b #9a2f10 #8a8a8a;
+    --fx-gold: #ffd27a #fff4d6;
+    --fx-neon: #e2572b #ff9a76;
+    --fx-coin: #f0a830 #8f5c14 #fff4d6;
+    --fx-suits: #e2572b #fff4e6;
+  }
+  [data-theme="cyberpunk"] {
+    --felt-glow: #2a0b45;
+    --felt-1: #14052a;
+    --felt-2: #080212;
+    --frame-1: #04121c;
+    --frame-2: #082233;
+    --brass: #00e5ff;
+    --brass-bright: #a8fbff;
+    --brass-dark: #007c8c;
+    --neon: #ff2bd6;
+    --neon-glow: #ff8ff0;
+    --neon-deep: #d01aa8;
+    --neon-shadow: #5c004b;
+    --spin-ink: #0a0012;
+    --danger: #ff2a4a;
+    --danger-glow: #ff8a9a;
+    --cream: #f0f6ff;
+    --ink: #080212;
+    --win: #e6ff2a;
+    --fx-confetti: #ff2bd6 #00e5ff #e6ff2a #f0f6ff #7a2bff;
+    --fx-fireworks: #ff2bd6 #00e5ff #e6ff2a #7a2bff #f0f6ff #ff8ff0;
+    --fx-good: #e6ff2a #00e5ff #f0f6ff;
+    --fx-bad: #ff2a4a #b0008f #8a8a8a;
+    --fx-gold: #e6ff2a #f8ffc4;
+    --fx-neon: #ff2bd6 #ff8ff0;
+    --fx-coin: #e6ff2a #8a9a00 #f8ffc4;
+    --fx-suits: #ff2bd6 #00e5ff;
+  }
+  [data-theme="cocoa"] {
+    --felt-glow: #5c3622;
+    --felt-1: #3b2014;
+    --felt-2: #1f0f08;
+    --frame-1: #2b160b;
+    --frame-2: #402314;
+    --brass: #e3a55c;
+    --brass-bright: #ffdcaa;
+    --brass-dark: #8c5a2a;
+    --neon: #f2cfb4;
+    --neon-glow: #fff3e8;
+    --neon-deep: #c79572;
+    --neon-shadow: #6b3c1f;
+    --spin-ink: #2b140a;
+    --danger: #ff4d4d;
+    --danger-glow: #ff9c8f;
+    --cream: #fff4e8;
+    --ink: #1f0f08;
+    --win: #b8dc8a;
+    --fx-confetti: #6b3c1f #e3a55c #fff4e8 #f2cfb4 #ffb3c7;
+    --fx-fireworks: #e3a55c #ffdcaa #fff4e8 #ffb3c7 #b8dc8a;
+    --fx-good: #b8dc8a #ffdcaa #fff4e8;
+    --fx-bad: #ff4d4d #6b3c1f #8a8a8a;
+    --fx-gold: #ffdcaa #fff4e8;
+    --fx-neon: #f2cfb4 #fff3e8;
+    --fx-coin: #e3a55c #8c5a2a #ffdcaa;
+    --fx-suits: #6b3c1f #fff4e8;
+  }
+  [data-theme="hot-dog-stand"] {
+    --felt-glow: #d00000;
+    --felt-1: #b80000;
+    --felt-2: #900000;
+    --frame-1: #ffff00;
+    --frame-2: #ffd400;
+    --brass: #ffff00;
+    --brass-bright: #ffffff;
+    --brass-dark: #000000;
+    --neon: #ffff00;
+    --neon-glow: #ffffa0;
+    --neon-deep: #e0c800;
+    --neon-shadow: #000000;
+    --spin-ink: #000000;
+    --danger: #d00000;
+    --danger-glow: #d00000;
+    --cream: #ffffff;
+    --ink: #000000;
+    --win: #00ff00;
+    --fx-confetti: #ff0000 #ffff00 #ffffff #000000 #ffd400;
+    --fx-fireworks: #ff0000 #ffff00 #ffffff #00ff00 #ffd400;
+    --fx-good: #ffff00 #00ff00 #ffffff;
+    --fx-bad: #ff0000 #000000 #8a8a8a;
+    --fx-gold: #ffff00 #ffffff;
+    --fx-neon: #ffff00 #ffffa0;
+    --fx-coin: #ffff00 #a9760f #ffffff;
+    --fx-suits: #ff0000 #ffffff;
+  }
+  /* the red x would vanish on the red page, so it sits on a white chip */
+  [data-theme="hot-dog-stand"] .del { background: var(--cream); border-color: var(--ink); }
+  /* light text vanishes on the yellow reel frame; the neonblink keyframes read these variables, so set them, not color alone */
+  [data-theme="hot-dog-stand"] .placeholder-msg { color: var(--ink); --brass: var(--ink); --brass-bright: var(--ink); --neon: var(--ink); }
+  [data-theme="hot-dog-stand"] .bulb:nth-child(2n) { --brass: #ffffff; --brass-dark: #8a8a8a; }
+  [data-theme="north-pole"] .bulb:nth-child(3n+1) { --brass-bright: #ff8a8a; --brass: #e63946; --brass-dark: #7a1020; }
+  [data-theme="north-pole"] .bulb:nth-child(3n+2) { --brass-bright: #8ff0ab; --brass: #2ecc5f; --brass-dark: #0d6b2c; }
+  :is([data-theme="spring"], [data-theme="summer"], [data-theme="spooky"], [data-theme="harvest"], [data-theme="cyberpunk"], [data-theme="cocoa"]) .bulb:nth-child(2n) {
+    --brass-bright: var(--neon-glow); --brass: var(--neon); --brass-dark: var(--neon-deep);
+  }
+  /* falling snow, petals and leaves: the tile heights divide 360px, so a 360px slide loops without a seam */
+  :is([data-theme="north-pole"], [data-theme="spring"], [data-theme="harvest"]) body::after {
+    content: "";
+    position: fixed;
+    inset: -360px 0 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.55;
+    background-size: 180px 180px, 240px 120px, 360px 360px;
+    animation: fall 14s linear infinite;
+  }
+  [data-theme="north-pole"] body::after {
+    background-image:
+      radial-gradient(2px 2px at 30px 40px, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 80px 140px, #fff 50%, transparent 51%),
+      radial-gradient(2.5px 2.5px at 200px 90px, #fff 50%, transparent 51%);
+    background-size: 120px 120px, 180px 180px, 360px 360px;
+  }
+  [data-theme="spring"] body::after {
+    background-image:
+      radial-gradient(4px 2.5px at 50px 60px, #ffc4dc 50%, transparent 51%),
+      radial-gradient(3px 4px at 140px 30px, #ffe3ee 50%, transparent 51%),
+      radial-gradient(4.5px 3px at 260px 200px, #ffb0cf 50%, transparent 51%);
+    animation-duration: 20s;
+  }
+  [data-theme="harvest"] body::after {
+    opacity: 0.45;
+    background-image:
+      radial-gradient(5px 3px at 60px 80px, #e2572b 50%, transparent 51%),
+      radial-gradient(3.5px 5px at 170px 40px, #f0a830 50%, transparent 51%),
+      radial-gradient(5px 3.5px at 290px 250px, #a0461a 50%, transparent 51%);
+    animation-duration: 18s;
+  }
+  /* cyberpunk scanlines sit under the panels, unlike the snow, so the lines never cross the names */
+  [data-theme="cyberpunk"] body::after {
+    content: "";
+    position: fixed;
+    inset: -360px 0 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      linear-gradient(180deg, transparent 300px, color-mix(in srgb, var(--brass) 10%, transparent) 340px, transparent 360px) 0 0 / 100% 360px,
+      linear-gradient(180deg, rgba(0,0,0,0.35) 1px, transparent 1px) 0 0 / 100% 3px;
+    animation: fall 6s linear infinite;
+  }
+  @keyframes fall { to { transform: translateY(360px); } }
+  @media (prefers-reduced-motion: reduce) { [data-theme] body::after { animation: none; } }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -29,7 +328,7 @@
     font-family: "Oswald", sans-serif;
     color: var(--cream);
     background:
-      radial-gradient(ellipse 120% 90% at 50% -10%, #14422c 0%, var(--felt-1) 40%, var(--felt-2) 100%);
+      radial-gradient(ellipse 120% 90% at 50% -10%, var(--felt-glow) 0%, var(--felt-1) 40%, var(--felt-2) 100%);
     height: 100dvh;
     overflow: hidden;
     position: relative;
@@ -64,7 +363,22 @@
   }
 
   /* ---------- marquee header ---------- */
-  header { text-align: center; flex: none; }
+  header { text-align: center; flex: none; position: relative; }
+  .theme-pick {
+    position: absolute;
+    top: 0; right: 0;
+    z-index: 3; /* above the Monoton glyphs that overflow the title */
+    font-family: "Oswald", sans-serif;
+    font-size: 0.85rem;
+    color: var(--cream);
+    background: rgba(0,0,0,0.45);
+    border: 1px solid var(--brass-dark);
+    border-radius: 8px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .theme-pick:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+  .theme-pick option { background: var(--felt-2); color: var(--cream); }
 
   .bulbs {
     display: flex;
@@ -75,7 +389,7 @@
   .bulb {
     width: 12px; height: 12px; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, var(--brass-bright), var(--brass) 50%, var(--brass-dark));
-    box-shadow: 0 0 10px var(--brass-bright), 0 0 22px rgba(217,164,65,0.6);
+    box-shadow: 0 0 10px var(--brass-bright), 0 0 22px color-mix(in srgb, var(--brass) 60%, transparent);
   }
   body.ready .bulb { animation: chase 1.1s steps(1) infinite; }
   .bulb:nth-child(2n) { animation-delay: 0.55s; }
@@ -94,12 +408,12 @@
     text-shadow:
       0 0 6px var(--neon),
       0 0 18px var(--neon),
-      0 0 40px rgba(255,47,94,0.7),
+      0 0 40px color-mix(in srgb, var(--neon) 70%, transparent),
       0 4px 0 rgba(0,0,0,0.4);
   }
   body.ready h1 { animation: flicker 6s infinite; }
   h1 .alt { color: var(--brass-bright);
-    text-shadow: 0 0 6px var(--brass-bright), 0 0 20px var(--brass), 0 0 38px rgba(217,164,65,0.6), 0 4px 0 rgba(0,0,0,0.4); }
+    text-shadow: 0 0 6px var(--brass-bright), 0 0 20px var(--brass), 0 0 38px color-mix(in srgb, var(--brass) 60%, transparent), 0 4px 0 rgba(0,0,0,0.4); }
   @keyframes flicker {
     0%, 92%, 100% { opacity: 1; }
     93% { opacity: 0.55; }
@@ -179,10 +493,10 @@
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
-  #nameInput::placeholder { color: rgba(246,236,210,0.35); }
+  #nameInput::placeholder { color: color-mix(in srgb, var(--cream) 35%, transparent); }
   #nameInput:focus {
     border-color: var(--brass);
-    box-shadow: 0 0 0 3px rgba(217,164,65,0.18);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brass) 18%, transparent);
   }
   .btn {
     font-family: "Bungee", cursive;
@@ -213,7 +527,7 @@
     flex: 1;
     padding-right: 2px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     align-content: start;
     gap: 6px;
   }
@@ -242,29 +556,29 @@
   .roster-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 10px;
+    gap: 8px;
+    padding: 4px 8px;
     border-radius: 10px;
     background: rgba(0,0,0,0.22);
-    border: 1px solid rgba(217,164,65,0.18);
+    border: 1px solid color-mix(in srgb, var(--brass) 18%, transparent);
     margin-bottom: 8px;
     cursor: pointer;
     transition: opacity 0.2s, border-color 0.2s, background 0.2s;
   }
-  .roster-item:hover { border-color: rgba(217,164,65,0.45); }
+  .roster-item:hover { border-color: color-mix(in srgb, var(--brass) 45%, transparent); }
   .roster-item.entering { animation: slidein 0.28s ease backwards; }
   @keyframes slidein {
     from { opacity: 0; transform: translateX(-12px); }
   }
   .roster-item.disabled { opacity: 0.4; }
-  .roster-item .who { flex: 1; min-width: 0; }
-  .roster-item .name { font-size: 1.1rem; font-weight: 500; }
+  .roster-item .who { flex: 1; min-width: 0; line-height: 1.25; }
+  .roster-item .name, .roster-item .stat { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .roster-item .name { font-size: 1rem; font-weight: 500; }
   .roster-item .stat {
-    font-size: 0.7rem;
-    letter-spacing: 1.5px;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
     text-transform: uppercase;
-    color: rgba(217,164,65,0.7);
-    margin-top: 2px;
+    color: color-mix(in srgb, var(--brass) 70%, transparent);
   }
   .roster-item.disabled .name { text-decoration: line-through; }
 
@@ -283,7 +597,7 @@
   }
   .check:checked {
     background: var(--brass);
-    box-shadow: 0 0 10px rgba(217,164,65,0.7);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--brass) 70%, transparent);
   }
   .check:checked::after {
     content: "";
@@ -298,9 +612,9 @@
 
   .del {
     background: transparent;
-    border: 1px solid rgba(255,47,94,0.4);
-    color: var(--neon-glow);
-    width: 28px; height: 28px;
+    border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+    color: var(--danger-glow);
+    width: 24px; height: 24px;
     border-radius: 7px;
     cursor: pointer;
     font-size: 1rem;
@@ -308,15 +622,16 @@
     flex: none;
     transition: background 0.15s, color 0.15s, transform 0.08s;
   }
-  .del:hover { background: var(--neon); color: #fff; border-color: var(--neon); }
+  .del:hover:not(:disabled) { background: var(--danger); color: #fff; border-color: var(--danger); }
   .del:active { transform: scale(0.9); }
 
   .superlatives {
     margin-top: 8px;
     padding-top: 8px;
     flex: none;
-    border-top: 1px dashed rgba(217,164,65,0.3);
+    border-top: 1px dashed color-mix(in srgb, var(--brass) 30%, transparent);
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: 6px;
     font-size: 0.9rem;
   }
@@ -326,7 +641,7 @@
 
   .empty {
     text-align: center;
-    color: rgba(246,236,210,0.4);
+    color: color-mix(in srgb, var(--cream) 40%, transparent);
     font-style: italic;
     padding: 24px 0;
   }
@@ -336,14 +651,14 @@
 
   .reels-frame {
     background:
-      linear-gradient(180deg, #1a0d05, #2a1608);
+      linear-gradient(180deg, var(--frame-1), var(--frame-2));
     border: 3px solid var(--brass);
     border-radius: 18px;
     padding: 14px 16px;
     box-shadow:
       inset 0 0 0 3px var(--brass-dark),
       inset 0 6px 22px rgba(0,0,0,0.8),
-      0 0 40px rgba(217,164,65,0.15),
+      0 0 40px color-mix(in srgb, var(--brass) 15%, transparent),
       0 20px 50px rgba(0,0,0,0.55);
     position: relative;
     flex: 1;
@@ -365,26 +680,36 @@
     border: 2px solid var(--brass);
   }
 
-  .reels { display: flex; flex-direction: column; gap: 6px; overflow: auto; min-height: 0; flex: 1; }
+  .reels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    align-content: start;
+    gap: 6px;
+    overflow: auto;
+    min-height: 0;
+    flex: 1;
+  }
+  .reels .placeholder-msg { grid-column: 1 / -1; }
 
   /* a result line = position badge + reel window */
   .line {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
+    min-width: 0;
     background: rgba(0,0,0,0.55);
     border-radius: 10px;
-    border: 1px solid rgba(217,164,65,0.25);
-    padding: 6px 12px 6px 6px;
+    border: 1px solid color-mix(in srgb, var(--brass) 25%, transparent);
+    padding: 4px 10px 4px 4px;
     transition: border-color 0.25s, background 0.25s, opacity 0.25s;
   }
-  .line.locked { border-color: var(--brass); box-shadow: 0 0 14px rgba(217,164,65,0.25); cursor: pointer; }
+  .line.locked { border-color: var(--brass); box-shadow: 0 0 14px color-mix(in srgb, var(--brass) 25%, transparent); cursor: pointer; }
   .line.done { opacity: 0.55; }
 
   .pos {
     font-family: "Bungee", cursive;
-    font-size: 1.2rem;
-    width: 44px; height: 44px;
+    font-size: 1rem;
+    width: 34px; height: 34px;
     flex: none;
     display: grid;
     place-items: center;
@@ -396,7 +721,8 @@
 
   .reel-window {
     flex: 1;
-    height: 52px;
+    min-width: 0;
+    height: var(--cell-h);
     overflow: hidden;
     position: relative;
     border-radius: 8px;
@@ -411,23 +737,23 @@
     will-change: transform;
   }
   .reel-cell {
-    height: 52px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding-left: 6px;
-    font-size: 1.5rem;
+    height: var(--cell-h);
+    line-height: var(--cell-h);
+    padding-left: 4px;
+    font-size: 1.25rem;
     font-weight: 600;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--cream);
   }
   .reel-window.spinning .reel-cell { filter: blur(1.2px); }
-  .line.locked .reel-cell { color: var(--brass-bright); text-shadow: 0 0 12px rgba(255,212,121,0.5); }
+  .line.locked .reel-cell { color: var(--brass-bright); text-shadow: 0 0 12px color-mix(in srgb, var(--brass-bright) 50%, transparent); }
 
   /* done check on result lines */
   .line .done-check {
     appearance: none; -webkit-appearance: none;
-    width: 30px; height: 30px;
+    width: 26px; height: 26px;
     flex: none;
     border: 2px solid var(--win);
     border-radius: 50%;
@@ -439,19 +765,19 @@
     pointer-events: none;
   }
   .line.locked .done-check { opacity: 1; pointer-events: auto; }
-  .line .done-check:checked { background: var(--win); box-shadow: 0 0 12px rgba(70,224,138,0.7); }
+  .line .done-check:checked { background: var(--win); box-shadow: 0 0 12px color-mix(in srgb, var(--win) 70%, transparent); }
   .line .done-check:checked::after {
     content: "";
-    position: absolute; left: 50%; top: calc(50% - 2.5px);
-    width: 7px; height: 13px;
+    position: absolute; left: 50%; top: calc(50% - 2px);
+    width: 6px; height: 11px;
     border: solid var(--ink); border-width: 0 3px 3px 0;
     transform: translate(-50%, -50%) rotate(45deg);
   }
-  .line.done .reel-cell { text-decoration: line-through; color: rgba(246,236,210,0.5); text-shadow: none; }
+  .line.done .reel-cell { text-decoration: line-through; color: color-mix(in srgb, var(--cream) 50%, transparent); text-shadow: none; }
 
   .placeholder-msg {
     text-align: center;
-    color: rgba(246,236,210,0.45);
+    color: color-mix(in srgb, var(--cream) 45%, transparent);
     padding: 70px 20px;
     font-size: 1.15rem;
   }
@@ -469,8 +795,8 @@
   @keyframes twinkle { 50% { color: var(--neon-glow); border-color: var(--neon); text-shadow: 0 0 8px var(--neon); } }
   body.ready .placeholder-msg .big { animation: neonblink 1.6s steps(1) infinite; }
   @keyframes neonblink {
-    0%, 60% { color: var(--brass-bright); text-shadow: 0 0 10px var(--brass), 0 0 24px rgba(217,164,65,0.6); }
-    61%, 100% { color: var(--neon); text-shadow: 0 0 10px var(--neon), 0 0 24px rgba(255,47,94,0.6); }
+    0%, 60% { color: var(--brass-bright); text-shadow: 0 0 10px var(--brass), 0 0 24px color-mix(in srgb, var(--brass) 60%, transparent); }
+    61%, 100% { color: var(--neon); text-shadow: 0 0 10px var(--neon), 0 0 24px color-mix(in srgb, var(--neon) 60%, transparent); }
   }
   body.ready .btn-spin:not(:disabled) { animation: throb 1.4s ease-in-out infinite; }
   @keyframes throb { 50% { transform: scale(1.025); filter: brightness(1.12); } }
@@ -497,14 +823,14 @@
   .meter { flex: none; }
   .btn-spin {
     flex: 1;
-    background: linear-gradient(180deg, var(--neon-glow), var(--neon) 55%, #b01038);
-    color: #fff;
+    background: linear-gradient(180deg, var(--neon-glow), var(--neon) 55%, var(--neon-deep));
+    color: var(--spin-ink);
     font-size: 1.25rem;
     padding: 12px 18px;
     letter-spacing: 3px;
     box-shadow:
-      0 6px 0 #7a0c28,
-      0 12px 28px rgba(255,47,94,0.4),
+      0 6px 0 var(--neon-shadow),
+      0 12px 28px color-mix(in srgb, var(--neon) 40%, transparent),
       inset 0 2px 4px rgba(255,255,255,0.3);
     text-shadow: 0 2px 4px rgba(0,0,0,0.4);
     position: relative;
@@ -520,7 +846,7 @@
   body.ready .btn-spin::after { animation: sheen 3.5s ease-in-out infinite; }
   @keyframes sheen { 0%, 70% { left: -60%; } 100% { left: 160%; } }
   .btn-spin:hover { filter: brightness(1.07); }
-  .btn-spin:active { box-shadow: 0 2px 0 #7a0c28, 0 4px 12px rgba(255,47,94,0.3), inset 0 2px 4px rgba(255,255,255,0.3); }
+  .btn-spin:active { box-shadow: 0 2px 0 var(--neon-shadow), 0 4px 12px color-mix(in srgb, var(--neon) 30%, transparent), inset 0 2px 4px rgba(255,255,255,0.3); }
   .btn-spin:disabled {
     background: linear-gradient(180deg, #555, #333);
     color: rgba(255,255,255,0.4);
@@ -546,7 +872,7 @@
     border-radius: 999px;
     background: rgba(0,0,0,0.5);
     overflow: hidden;
-    border: 1px solid rgba(217,164,65,0.25);
+    border: 1px solid color-mix(in srgb, var(--brass) 25%, transparent);
   }
   .progress-fill {
     height: 100%;
@@ -619,7 +945,7 @@
     text-align: center;
     margin-top: 8px;
     flex: none;
-    color: rgba(246,236,210,0.3);
+    color: color-mix(in srgb, var(--cream) 30%, transparent);
     font-size: 0.75rem;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -634,12 +960,14 @@
     .reels { overflow: visible; }
     .panel, .reels-frame { min-height: auto; }
     h1 { font-size: clamp(2.2rem, 11vw, 3.2rem); }
+    .theme-pick { position: static; margin-bottom: 8px; }
   }
 </style>
 </head>
 <body>
   <div class="wrap">
     <header>
+      <select class="theme-pick" id="themePick" aria-label="Theme"></select>
       <div class="bulbs">
         <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
         <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
@@ -699,6 +1027,120 @@
   "use strict";
 
   const STORAGE_KEY = "standup-roulette-v1";
+  const THEME_KEY = "standup-spinner-theme"; // outside the roster state, so Clear keeps it
+
+  // a new theme is one entry here plus one [data-theme] block in the CSS
+  const THEMES = [
+    {
+      id: "casino", label: "🎰 Casino",
+      taglines: [
+        "Place your bets · who goes first?",
+        "The house always wins · keep it short",
+        "No refunds on blockers",
+        "Ante up · updates only",
+        "Double down on yesterday's ticket",
+        "Cash out before the hour",
+      ],
+      party: ["🎉", "🥳", "🎊", "🍾", "⭐", "🙌", "🏁", "💥"],
+    },
+    {
+      id: "spring", label: "🌸 Spring",
+      taglines: [
+        "Fresh start · who goes first?",
+        "Spring forward · updates only",
+        "No weeds in the backlog",
+        "Plant it today · ship by summer",
+        "Spring cleaning for blockers",
+        "Short and sweet as a petal",
+      ],
+      party: ["🌸", "🌷", "🌼", "🐣", "🦋", "🌱", "🐝", "🌈"],
+    },
+    {
+      id: "summer", label: "🏖️ Summer",
+      taglines: [
+        "Surf's up · who goes first?",
+        "Catch the wave · updates only",
+        "No blockers on the beach",
+        "Sunscreen on · keep it short",
+        "Too hot for long updates",
+        "Beach by the end of the hour",
+      ],
+      party: ["🏖️", "🌞", "🌊", "🍉", "🍦", "🕶️", "🐚", "🌴"],
+    },
+    {
+      id: "spooky", label: "🎃 Spooky",
+      taglines: [
+        "Trick or treat · who goes first?",
+        "Something wicked · updates only",
+        "No ghosts in the backlog",
+        "Beware the deadline",
+        "Do not wake the legacy code",
+        "Out before the witching hour",
+      ],
+      party: ["🎃", "👻", "🦇", "🕷️", "🕸️", "💀", "🍬", "🌕"],
+    },
+    {
+      id: "harvest", label: "🍂 Harvest",
+      taglines: [
+        "Harvest time · who goes first?",
+        "Reap what you shipped",
+        "Leave the blockers behind",
+        "Gather round · updates only",
+        "Fall back · keep it short",
+        "Pie by the end of the hour",
+      ],
+      party: ["🍂", "🍁", "🌽", "🥧", "🍎", "🌰", "🦃", "🍯"],
+    },
+    {
+      id: "north-pole", label: "❄️ North Pole",
+      taglines: [
+        "Ho ho ho · who goes first?",
+        "Making a list · checking it twice",
+        "No blockers under the tree",
+        "Jingle all the way · updates only",
+        "Naughty or nice · keep it short",
+        "Home for the holidays by the hour",
+      ],
+      party: ["🎄", "🎅", "⛄", "❄️", "🎁", "🔔", "⭐", "🦌"],
+    },
+    {
+      id: "cyberpunk", label: "🌃 Cyberpunk",
+      taglines: [
+        "Jack in · who goes first?",
+        "Low latency · updates only",
+        "No blockers in the mainframe",
+        "Hack the planet · keep it short",
+        "Zero lag between updates",
+        "Logged off by the end of the hour",
+      ],
+      party: ["🤖", "🦾", "💾", "🕶️", "⚡", "👾", "🌃", "💿"],
+    },
+    {
+      id: "cocoa", label: "🍫 Cocoa",
+      taglines: [
+        "Hot cocoa · who goes first?",
+        "Sweet and short · updates only",
+        "No lumps in the backlog",
+        "Extra marshmallows for shipping",
+        "Melt the blockers",
+        "Cocoa by the end of the hour",
+      ],
+      party: ["🍫", "☕", "🍪", "🧁", "🍩", "🥛", "🍬", "🤎"],
+    },
+    {
+      id: "hot-dog-stand", label: "🌭 Hot Dog Stand",
+      taglines: [
+        "Hot dogs · who goes first?",
+        "Relish the moment · updates only",
+        "Hold the mustard · keep it short",
+        "No blockers on the bun",
+        "Frank updates only",
+        "Lunch by the end of the hour",
+      ],
+      party: ["🌭", "🍔", "🍟", "🥤", "🌶️", "🧅", "🍅", "🎪"],
+    },
+  ];
+  let theme = THEMES[0];
 
   // ---------- state ----------
   /** @type {{roster: {id:string,name:string,enabled:boolean}[], result: {id:string,name:string,done:boolean}[]|null, stats: Record<string,{spins:number,first:number,last:number}>}} */
@@ -755,13 +1197,51 @@
   const resetBtn = $("resetBtn");
   const progressFill = $("progressFill");
   const progressLabel = $("progressLabel");
+  const themePick = $("themePick");
+  const tagline = document.querySelector(".tagline");
+
+  // ---------- theme ----------
+  function applyTheme(id) {
+    theme = THEMES.find((t) => t.id === id) || THEMES[0];
+    document.documentElement.dataset.theme = theme.id;
+    themePick.value = theme.id;
+    tagline.textContent = theme.taglines[0];
+  }
+  THEMES.forEach((t) => themePick.add(new Option(t.label, t.id)));
+  themePick.addEventListener("change", () => {
+    applyTheme(themePick.value);
+    try { localStorage.setItem(THEME_KEY, theme.id); } catch (e) { /* ignore */ }
+    popAt(themePick, fx("confetti"), 20);
+    coinChime();
+  });
 
   // ---------- roster CRUD ----------
+  // after a spin, people who join or start playing go to the bottom of the order
+  function addToOrder(p) {
+    if (!state.result || state.result.some((r) => r.id === p.id)) return;
+    const r = { id: p.id, name: p.name, done: false };
+    state.result.push(r);
+    reels.appendChild(buildLine(state.result.length, r, true));
+    updateProgress();
+  }
+
+  // people who leave or sit out drop from the order, and the positions renumber
+  function removeFromOrder(id) {
+    const gone = state.result && state.result.find((r) => r.id === id);
+    if (!gone) return;
+    state.result = state.result.filter((r) => r.id !== id);
+    if (state.result.length === 0) state.result = null;
+    renderResult();
+    if (!gone.done && state.result && state.result.every((r) => r.done)) celebrate();
+  }
+
+  // roster changes wait for the reels to land, because finishSpin writes the drawn order over state.result
   function addName(raw) {
     const name = raw.trim();
-    if (!name) return;
+    if (!name || spinning) return;
     const p = { id: uid(), name, enabled: true };
     state.roster.push(p);
+    addToOrder(p);
     save();
     // targeted insert — no full re-render, so existing rows don't blink/re-animate
     const emptyEl = rosterList.querySelector(".empty");
@@ -769,7 +1249,7 @@
     const li = makeRosterItem(p);
     li.classList.add("entering"); // play the slide-in once, for the new row only
     rosterList.appendChild(li);
-    popAt(li, GOOD, 24);
+    popAt(li, fx("good"), 24);
     blip(660, 1320, "triangle", 0.14);
     updateRosterCount();
     updateControls();
@@ -777,12 +1257,14 @@
   }
 
   function deleteName(id) {
+    if (spinning) return;
     state.roster = state.roster.filter((x) => x.id !== id);
     delete state.stats[id];
+    removeFromOrder(id);
     save();
     renderSuperlatives();
     const li = rosterList.querySelector('.roster-item[data-id="' + id + '"]');
-    if (li) { popAt(li, BAD, 30); li.remove(); }
+    if (li) { popAt(li, fx("bad"), 30); li.remove(); }
     boom();
     blip(300, 80, "sawtooth", 0.2, 0.06);
     if (state.roster.length === 0) renderEmptyRoster();
@@ -792,8 +1274,9 @@
 
   function toggleEnabled(id) {
     const p = state.roster.find((x) => x.id === id);
-    if (!p) return;
+    if (!p || spinning) return;
     p.enabled = !p.enabled;
+    if (p.enabled) addToOrder(p); else removeFromOrder(p.id);
     save();
     // touch only the affected row — avoids re-rendering (and re-animating) the whole list
     const li = rosterList.querySelector('.roster-item[data-id="' + id + '"]');
@@ -807,7 +1290,7 @@
     }
     updateRosterCount();
     updateControls();
-    if (li) popAt(li.querySelector(".check"), p.enabled ? GOOD : BAD, p.enabled ? 18 : 10);
+    if (li) popAt(li.querySelector(".check"), fx(p.enabled ? "good" : "bad"), p.enabled ? 18 : 10);
     if (p.enabled) blip(520, 880, "triangle", 0.12); else blip(420, 200, "sine", 0.15);
   }
 
@@ -923,6 +1406,8 @@
     const n = enabledNames().length;
     spinBtn.disabled = spinning || n < 2;
     resetBtn.disabled = spinning;
+    nameInput.disabled = addBtn.disabled = spinning;
+    rosterList.querySelectorAll(".check, .del").forEach((el) => { el.disabled = spinning; });
     spinBtn.textContent = spinning ? "Spinning…" : (state.result ? "Re-spin" : "Spin");
     // decorative header/button animations only run in the cleared "ready to roll?" state
     document.body.classList.toggle("ready", state.result === null && !spinning);
@@ -990,7 +1475,7 @@
     if (line) {
       const n = state.result.filter((x) => x.done).length;
       if (val) {
-        popAt(line.querySelector(".done-check"), GOOD, 26);
+        popAt(line.querySelector(".done-check"), fx("good"), 26);
         blip(440 * Math.pow(2, n / state.result.length), 1760, "square", 0.1, 0.06); // climbs as the team finishes
       } else {
         blip(500, 250, "sine", 0.12);
@@ -1022,8 +1507,6 @@
   }
 
   // ---------- the SPIN ----------
-  const CELL_H = 52;
-
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -1070,10 +1553,13 @@
       return { line, win, strip, reelLen };
     });
 
+    // the cell height comes from the CSS (--cell-h), so measure a rendered cell
+    const cellH = lines[0].strip.firstChild.getBoundingClientRect().height;
+
     // animate each reel, staggered, decelerating to its target
     let landed = 0;
     lines.forEach((L, i) => {
-      const travel = L.reelLen * CELL_H;
+      const travel = L.reelLen * cellH;
       // cap the per-position growth so a 20-person team doesn't wait ~14s
       const dur = 1500 + Math.min(i, 6) * 420;
       const startDelay = 120 + Math.min(i, 10) * 80;
@@ -1113,7 +1599,6 @@
     spinning = false;
     state.result = order;
     order.forEach((r, i) => {
-      if (!state.roster.some((p) => p.id === r.id)) return; // removed mid-spin
       const s = state.stats[r.id] || (state.stats[r.id] = { spins: 0, first: 0, last: 0 });
       s.spins++;
       if (i === 0) s.first++;
@@ -1234,7 +1719,8 @@
   window.addEventListener("resize", sizeCanvas);
   sizeCanvas();
 
-  const PALETTE = ["#ffd479", "#ff2f5e", "#46e08a", "#f6ecd2", "#d9a441"];
+  // particle colors of the active theme: the --fx-<name> list in the CSS
+  const fx = (name) => getComputedStyle(document.documentElement).getPropertyValue("--fx-" + name).trim().split(/\s+/);
   const rand = (a, b) => a + randFloat() * (b - a);
   const pick = (arr) => arr[randInt(arr.length)];
 
@@ -1284,15 +1770,16 @@
     cctx.rotate(p.rot);
     if (p.kind === "coin") {
       const r = p.size;
+      const [face, rim, mark] = p.colors;
       cctx.scale(Math.max(0.16, Math.abs(Math.cos(p.life * 0.2 + p.phase))), 1); // fake spin
       cctx.beginPath();
       cctx.arc(0, 0, r, 0, Math.PI * 2);
-      cctx.fillStyle = "#ffcf3f";
+      cctx.fillStyle = face;
       cctx.fill();
       cctx.lineWidth = Math.max(1, r * 0.18);
-      cctx.strokeStyle = "#a9760f";
+      cctx.strokeStyle = rim;
       cctx.stroke();
-      cctx.fillStyle = "#fff3c4";
+      cctx.fillStyle = mark;
       cctx.font = "bold " + (r * 1.1) + "px Bungee, sans-serif";
       cctx.textAlign = "center";
       cctx.textBaseline = "middle";
@@ -1319,6 +1806,7 @@
 
   // small confetti pop used when the order is first drawn
   function burstConfetti() {
+    const colors = fx("confetti");
     for (let i = 0; i < 140; i++) {
       spawn({
         kind: "confetti",
@@ -1328,7 +1816,7 @@
         vy: rand(-16, -4),
         g: rand(0.3, 0.5),
         size: rand(5, 12),
-        color: pick(PALETTE),
+        color: pick(colors),
         rot: randFloat() * Math.PI,
         vr: rand(-0.15, 0.15),
         maxLife: 260,
@@ -1356,16 +1844,14 @@
       });
     }
   }
-  const GOOD = ["#46e08a", "#ffd479", "#f6ecd2"];
-  const BAD = ["#ff2f5e", "#ff9f40", "#8a8a8a"];
 
   // ---------- overlay + screen shake ----------
   let bigmsgTimer = null;
-  function showBigMsg(text, theme) {
+  function showBigMsg(text, kind) {
     bigmsg.textContent = text;
     bigmsg.className = "";
     void bigmsg.offsetWidth; // reflow so the animation restarts
-    bigmsg.className = "show" + (theme ? " " + theme : "");
+    bigmsg.className = "show" + (kind ? " " + kind : "");
     clearTimeout(bigmsgTimer);
     bigmsgTimer = setTimeout(() => { bigmsg.className = ""; }, 2200);
   }
@@ -1383,10 +1869,11 @@
     shake();
     coinChime();
     const cx = canvas.width / 2;
+    const colors = fx("coin");
     const erupt = (n, delay) => setTimeout(() => {
       for (let i = 0; i < n; i++) {
         spawn({
-          kind: "coin",
+          kind: "coin", colors,
           x: cx + rand(-90, 90),
           y: canvas.height + 20,
           vx: rand(-9, 9),
@@ -1403,7 +1890,7 @@
     erupt(45, 0); erupt(40, 170); erupt(30, 340);
     setTimeout(() => { // a few also rain from above
       for (let i = 0; i < 28; i++) spawn({
-        kind: "coin", x: rand(0, canvas.width), y: -20,
+        kind: "coin", colors, x: rand(0, canvas.width), y: -20,
         vy: rand(2, 6), g: 0.32, drag: 0.999,
         size: rand(8, 16), phase: rand(0, 6), maxLife: 380,
       });
@@ -1413,6 +1900,7 @@
   function fxConfettiCannons() {
     showBigMsg("🎉 NICE WORK 🎉", "party");
     fanfare();
+    const colors = fx("confetti");
     const shoot = (originX, dir) => {
       for (let i = 0; i < 90; i++) spawn({
         kind: "confetti",
@@ -1421,7 +1909,7 @@
         vy: rand(-23, -10),
         g: rand(0.32, 0.5),
         size: rand(6, 13),
-        color: pick(PALETTE),
+        color: pick(colors),
         rot: randFloat() * Math.PI, vr: rand(-0.2, 0.2),
         maxLife: 290,
       });
@@ -1432,7 +1920,7 @@
 
   function fxFireworks() {
     showBigMsg("🎆 SHIP IT 🎆", "fire");
-    const colors = ["#ffd479", "#ff2f5e", "#46e08a", "#7ad0ff", "#f6ecd2", "#ff9f40"];
+    const colors = fx("fireworks");
     const burst = (x, y, color) => {
       boom();
       const n = 56;
@@ -1460,9 +1948,10 @@
   function fxStarShower() {
     showBigMsg("🏆 CHAMPIONS 🏆", "star");
     fanfare();
+    const color = fx("gold")[0];
     for (let i = 0; i < 90; i++) {
       setTimeout(() => spawn({
-        kind: "glyph", char: "★", color: "#ffd479",
+        kind: "glyph", char: "★", color,
         x: rand(0, canvas.width), y: rand(-40, -10),
         vx: rand(-1, 1), vy: rand(1.5, 4),
         g: 0.02, drag: 0.999,
@@ -1476,7 +1965,7 @@
   function fxEmojiParty() {
     showBigMsg("🥳 STANDUP DONE 🥳", "party");
     fanfare();
-    const emojis = ["🎉", "🥳", "🎊", "🍾", "⭐", "🙌", "🏁", "💥"];
+    const emojis = theme.party;
     for (let i = 0; i < 70; i++) {
       spawn({
         kind: "glyph", char: pick(emojis), font: "sans-serif",
@@ -1508,7 +1997,7 @@
   let bulbRun = 0;
   bulbs.forEach((b, i) => b.addEventListener("click", () => {
     blip(NOTES[i], NOTES[i] * 1.01, "triangle", 0.3, 0.12);
-    popAt(b, ["#ffd479", "#fff3c4"], 10);
+    popAt(b, fx("gold"), 10);
     flash(b, "zap");
     bulbRun = i === bulbRun ? bulbRun + 1 : (i === 0 ? 1 : 0);
     if (bulbRun === bulbs.length) {
@@ -1516,7 +2005,7 @@
       setTimeout(() => {
         showBigMsg("🎵 ENCORE 🎵", "star");
         fanfare();
-        bulbs.forEach((x, k) => setTimeout(() => { flash(x, "zap"); popAt(x, PALETTE, 12); }, k * 70));
+        bulbs.forEach((x, k) => setTimeout(() => { flash(x, "zap"); popAt(x, fx("confetti"), 12); }, k * 70));
       }, 250);
     }
   }));
@@ -1545,7 +2034,7 @@
     if (!l || h1.classList.contains("tilt")) return;
     flash(l, "boing");
     blip(rand(700, 1100), 90, "sawtooth", 0.15, 0.05); // neon buzz
-    popAt(l, l.closest(".alt") ? ["#ffd479", "#fff3c4"] : ["#ff2f5e", "#ff7aa0"], 12);
+    popAt(l, fx(l.closest(".alt") ? "gold" : "neon"), 12);
     const now = Date.now();
     mash = mash.filter((t) => now - t < 2000).concat(now);
     if (mash.length >= 7) {
@@ -1555,12 +2044,13 @@
       boom();
       shake();
       showBigMsg("⚡ TILT ⚡", "fire");
+      const sparks = fx("gold");
       h1.querySelectorAll(".ltr").forEach((x) => {
         const r = x.getBoundingClientRect();
         for (let k = 0; k < 4; k++) spawn({
           kind: "spark", x: r.left + r.width / 2, y: r.bottom,
           vx: rand(-2, 2), vy: rand(-3, 1), g: 0.35, drag: 0.98,
-          size: rand(1.5, 3), color: pick(["#fff3c4", "#7ad0ff", "#ffd479"]), maxLife: 70,
+          size: rand(1.5, 3), color: pick(sparks), maxLife: 70,
         });
       });
       setTimeout(() => blip(60, 120, "sawtooth", 0.4, 0.08), 1350); // hum as it relights
@@ -1568,25 +2058,19 @@
   });
 
   // tagline and footer cycle through quips
-  function cycler(el, lines, sound) {
+  function cycler(el, getLines, sound) {
     let i = 0;
     el.addEventListener("click", () => {
+      const lines = getLines();
       i = (i + 1) % lines.length;
       el.textContent = lines[i];
       flash(el, "boing");
-      popAt(el, PALETTE, 14);
+      popAt(el, fx("confetti"), 14);
       sound();
     });
   }
-  cycler(document.querySelector(".tagline"), [
-    "Place your bets · who goes first?",
-    "The house always wins · keep it short",
-    "No refunds on blockers",
-    "Ante up · updates only",
-    "Double down on yesterday's ticket",
-    "Cash out before the hour",
-  ], coinChime);
-  cycler(document.querySelector(".credit"), [
+  cycler(tagline, () => theme.taglines, coinChime);
+  cycler(document.querySelector(".credit"), () => [
     "Pull the lever · settle the running order",
     "🔮 Your blocker clears itself by Thursday",
     "🔮 A forgotten PR gets approved today",
@@ -1599,8 +2083,9 @@
   const stars = document.querySelector(".stars");
   stars.addEventListener("click", () => {
     const r = stars.getBoundingClientRect();
+    const colors = fx("gold").concat(fx("neon"));
     for (let i = 0; i < 18; i++) spawn({
-      kind: "glyph", char: "★", color: pick(["#ffd479", "#ff7aa0", "#fff3c4"]),
+      kind: "glyph", char: "★", color: pick(colors),
       x: r.left + r.width / 2, y: r.top + r.height / 2,
       vx: rand(-6, 6), vy: rand(-9, -2), g: 0.3, drag: 0.98,
       size: rand(10, 20), vr: rand(-0.2, 0.2), maxLife: 110,
@@ -1620,14 +2105,15 @@
   // the felt deals card suits; every 13th click is lucky
   let feltClicks = 0;
   document.addEventListener("click", (e) => {
-    if (e.target.closest("button, input, li, .line, .bulb, h1, .tagline, .credit, .stars, .panel-title")) return;
+    if (e.target.closest("button, input, select, li, .line, .bulb, h1, .tagline, .credit, .stars, .panel-title")) return;
     feltClicks++;
+    const [red, black] = fx("suits");
     blip(2200, 900, "square", 0.04, 0.05);
     setTimeout(() => blip(1800, 800, "square", 0.04, 0.04), 50); // chip clack
     for (let i = 0; i < 6; i++) {
       const suit = pick(["♠", "♥", "♦", "♣"]);
       spawn({
-        kind: "glyph", char: suit, color: suit === "♥" || suit === "♦" ? "#ff2f5e" : "#f6ecd2",
+        kind: "glyph", char: suit, color: suit === "♥" || suit === "♦" ? red : black,
         x: e.clientX, y: e.clientY,
         vx: rand(-5, 5), vy: rand(-9, -3), g: 0.35, drag: 0.98,
         size: rand(14, 24), vr: rand(-0.2, 0.2), maxLife: 90,
@@ -1636,8 +2122,9 @@
     if (feltClicks % 13 === 0) {
       showBigMsg("🍀 LUCKY 13 🍀", "star");
       coinChime();
+      const colors = fx("coin");
       for (let i = 0; i < 30; i++) spawn({
-        kind: "coin", x: e.clientX, y: e.clientY,
+        kind: "coin", colors, x: e.clientX, y: e.clientY,
         vx: rand(-7, 7), vy: rand(-16, -6), g: 0.6, drag: 0.99,
         size: rand(8, 14), phase: rand(0, 6), maxLife: 200,
       });
@@ -1648,7 +2135,7 @@
   const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
   let konami = 0;
   document.addEventListener("keydown", (e) => {
-    if (e.target.matches("input")) return;
+    if (e.target.matches("input, select")) return;
     konami = e.key === KONAMI[konami] ? konami + 1 : (e.key === KONAMI[0] ? 1 : 0);
     if (konami === KONAMI.length) {
       konami = 0;
@@ -1663,11 +2150,11 @@
     if (e.key === "Enter") { addName(nameInput.value); nameInput.value = ""; }
   });
   spinBtn.addEventListener("click", () => {
-    if (!spinning) { popAt(spinBtn, PALETTE, 30); blip(180, 60, "sawtooth", 0.25, 0.08); }
+    if (!spinning) { popAt(spinBtn, fx("confetti"), 30); blip(180, 60, "sawtooth", 0.25, 0.08); }
     spin();
   });
   resetBtn.addEventListener("click", () => {
-    if (state.result) { popAt(resetBtn, BAD, 16); blip(900, 150, "sine", 0.3, 0.08); }
+    if (state.result) { popAt(resetBtn, fx("bad"), 16); blip(900, 150, "sine", 0.3, 0.08); }
     state.result = null;
     save();
     renderResult();
@@ -1683,6 +2170,7 @@
   }
 
   // ---------- init ----------
+  applyTheme(document.documentElement.dataset.theme);
   renderRoster();
   renderSuperlatives();
   renderResult();
