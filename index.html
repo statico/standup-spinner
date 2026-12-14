@@ -27,6 +27,7 @@
     --neon-glow: #ff7aa0;
     --neon-deep: #b01038;
     --neon-shadow: #7a0c28;
+    --spin-ink: #ffffff;
     --danger: #ff2f5e;
     --danger-glow: #ff7aa0;
     --cream: #f6ecd2;
@@ -177,9 +178,96 @@
     --fx-coin: #f0a830 #8f5c14 #fff4d6;
     --fx-suits: #e2572b #fff4e6;
   }
+  [data-theme="cyberpunk"] {
+    --felt-glow: #2a0b45;
+    --felt-1: #14052a;
+    --felt-2: #080212;
+    --frame-1: #04121c;
+    --frame-2: #082233;
+    --brass: #00e5ff;
+    --brass-bright: #a8fbff;
+    --brass-dark: #007c8c;
+    --neon: #ff2bd6;
+    --neon-glow: #ff8ff0;
+    --neon-deep: #d01aa8;
+    --neon-shadow: #5c004b;
+    --spin-ink: #0a0012;
+    --danger: #ff2a4a;
+    --danger-glow: #ff8a9a;
+    --cream: #f0f6ff;
+    --ink: #080212;
+    --win: #e6ff2a;
+    --fx-confetti: #ff2bd6 #00e5ff #e6ff2a #f0f6ff #7a2bff;
+    --fx-fireworks: #ff2bd6 #00e5ff #e6ff2a #7a2bff #f0f6ff #ff8ff0;
+    --fx-good: #e6ff2a #00e5ff #f0f6ff;
+    --fx-bad: #ff2a4a #b0008f #8a8a8a;
+    --fx-gold: #e6ff2a #f8ffc4;
+    --fx-neon: #ff2bd6 #ff8ff0;
+    --fx-coin: #e6ff2a #8a9a00 #f8ffc4;
+    --fx-suits: #ff2bd6 #00e5ff;
+  }
+  [data-theme="cocoa"] {
+    --felt-glow: #5c3622;
+    --felt-1: #3b2014;
+    --felt-2: #1f0f08;
+    --frame-1: #2b160b;
+    --frame-2: #402314;
+    --brass: #e3a55c;
+    --brass-bright: #ffdcaa;
+    --brass-dark: #8c5a2a;
+    --neon: #f2cfb4;
+    --neon-glow: #fff3e8;
+    --neon-deep: #c79572;
+    --neon-shadow: #6b3c1f;
+    --spin-ink: #2b140a;
+    --danger: #ff4d4d;
+    --danger-glow: #ff9c8f;
+    --cream: #fff4e8;
+    --ink: #1f0f08;
+    --win: #b8dc8a;
+    --fx-confetti: #6b3c1f #e3a55c #fff4e8 #f2cfb4 #ffb3c7;
+    --fx-fireworks: #e3a55c #ffdcaa #fff4e8 #ffb3c7 #b8dc8a;
+    --fx-good: #b8dc8a #ffdcaa #fff4e8;
+    --fx-bad: #ff4d4d #6b3c1f #8a8a8a;
+    --fx-gold: #ffdcaa #fff4e8;
+    --fx-neon: #f2cfb4 #fff3e8;
+    --fx-coin: #e3a55c #8c5a2a #ffdcaa;
+    --fx-suits: #6b3c1f #fff4e8;
+  }
+  [data-theme="hot-dog-stand"] {
+    --felt-glow: #d00000;
+    --felt-1: #b80000;
+    --felt-2: #900000;
+    --frame-1: #ffff00;
+    --frame-2: #ffd400;
+    --brass: #ffff00;
+    --brass-bright: #ffffff;
+    --brass-dark: #000000;
+    --neon: #ffff00;
+    --neon-glow: #ffffa0;
+    --neon-deep: #e0c800;
+    --neon-shadow: #000000;
+    --spin-ink: #000000;
+    --danger: #d00000;
+    --danger-glow: #d00000;
+    --cream: #ffffff;
+    --ink: #000000;
+    --win: #00ff00;
+    --fx-confetti: #ff0000 #ffff00 #ffffff #000000 #ffd400;
+    --fx-fireworks: #ff0000 #ffff00 #ffffff #00ff00 #ffd400;
+    --fx-good: #ffff00 #00ff00 #ffffff;
+    --fx-bad: #ff0000 #000000 #8a8a8a;
+    --fx-gold: #ffff00 #ffffff;
+    --fx-neon: #ffff00 #ffffa0;
+    --fx-coin: #ffff00 #a9760f #ffffff;
+    --fx-suits: #ff0000 #ffffff;
+  }
+  /* the red x would vanish on the red page, so it sits on a white chip */
+  [data-theme="hot-dog-stand"] .del { background: var(--cream); border-color: var(--ink); }
+  [data-theme="hot-dog-stand"] .bulb:nth-child(2n) { --brass-bright: #ffffff; --brass: #ffffff; --brass-dark: #8a8a8a; }
   [data-theme="north-pole"] .bulb:nth-child(3n+1) { --brass-bright: #ff8a8a; --brass: #e63946; --brass-dark: #7a1020; }
   [data-theme="north-pole"] .bulb:nth-child(3n+2) { --brass-bright: #8ff0ab; --brass: #2ecc5f; --brass-dark: #0d6b2c; }
-  :is([data-theme="spring"], [data-theme="summer"], [data-theme="spooky"], [data-theme="harvest"]) .bulb:nth-child(2n) {
+  :is([data-theme="spring"], [data-theme="summer"], [data-theme="spooky"], [data-theme="harvest"], [data-theme="cyberpunk"], [data-theme="cocoa"]) .bulb:nth-child(2n) {
     --brass-bright: var(--neon-glow); --brass: var(--neon); --brass-dark: var(--neon-deep);
   }
   /* falling snow, petals and leaves: the tile heights divide 360px, so a 360px slide loops without a seam */
@@ -214,6 +302,18 @@
       radial-gradient(3.5px 5px at 170px 40px, #f0a830 50%, transparent 51%),
       radial-gradient(5px 3.5px at 290px 250px, #a0461a 50%, transparent 51%);
     animation-duration: 18s;
+  }
+  /* cyberpunk scanlines and a scan band: under the panels (z-index 0), on the same 360px slide */
+  [data-theme="cyberpunk"] body::after {
+    content: "";
+    position: fixed;
+    inset: -360px 0 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      linear-gradient(180deg, transparent 300px, color-mix(in srgb, var(--brass) 10%, transparent) 340px, transparent 360px) 0 0 / 100% 360px,
+      linear-gradient(180deg, rgba(0,0,0,0.35) 1px, transparent 1px) 0 0 / 100% 3px;
+    animation: fall 6s linear infinite;
   }
   @keyframes fall { to { transform: translateY(360px); } }
   @media (prefers-reduced-motion: reduce) { [data-theme] body::after { animation: none; } }
@@ -722,7 +822,7 @@
   .btn-spin {
     flex: 1;
     background: linear-gradient(180deg, var(--neon-glow), var(--neon) 55%, var(--neon-deep));
-    color: #fff;
+    color: var(--spin-ink);
     font-size: 1.25rem;
     padding: 12px 18px;
     letter-spacing: 3px;
@@ -1000,6 +1100,42 @@
         "Home for the holidays by the hour",
       ],
       party: ["🎄", "🎅", "⛄", "❄️", "🎁", "🔔", "⭐", "🦌"],
+    },
+    {
+      id: "cyberpunk", label: "🌃 Cyberpunk",
+      taglines: [
+        "Jack in · who goes first?",
+        "Low latency · updates only",
+        "No blockers in the mainframe",
+        "Hack the planet · keep it short",
+        "Zero lag between updates",
+        "Logged off by the end of the hour",
+      ],
+      party: ["🤖", "🦾", "💾", "🕶️", "⚡", "👾", "🌃", "💿"],
+    },
+    {
+      id: "cocoa", label: "🍫 Cocoa",
+      taglines: [
+        "Hot cocoa · who goes first?",
+        "Sweet and short · updates only",
+        "No lumps in the backlog",
+        "Extra marshmallows for shipping",
+        "Melt the blockers",
+        "Cocoa by the end of the hour",
+      ],
+      party: ["🍫", "☕", "🍪", "🧁", "🍩", "🥛", "🍬", "🤎"],
+    },
+    {
+      id: "hot-dog-stand", label: "🌭 Hot Dog Stand",
+      taglines: [
+        "Hot dogs · who goes first?",
+        "Relish the moment · updates only",
+        "Hold the mustard · keep it short",
+        "No blockers on the bun",
+        "Frank updates only",
+        "Lunch by the end of the hour",
+      ],
+      party: ["🌭", "🍔", "🍟", "🥤", "🌶️", "🧅", "🍅", "🎪"],
     },
   ];
   let theme = THEMES[0];
