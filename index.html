@@ -264,7 +264,7 @@
   }
   /* the red x would vanish on the red page, so it sits on a white chip */
   [data-theme="hot-dog-stand"] .del { background: var(--cream); border-color: var(--ink); }
-  [data-theme="hot-dog-stand"] .bulb:nth-child(2n) { --brass-bright: #ffffff; --brass: #ffffff; --brass-dark: #8a8a8a; }
+  [data-theme="hot-dog-stand"] .bulb:nth-child(2n) { --brass: #ffffff; --brass-dark: #8a8a8a; }
   [data-theme="north-pole"] .bulb:nth-child(3n+1) { --brass-bright: #ff8a8a; --brass: #e63946; --brass-dark: #7a1020; }
   [data-theme="north-pole"] .bulb:nth-child(3n+2) { --brass-bright: #8ff0ab; --brass: #2ecc5f; --brass-dark: #0d6b2c; }
   :is([data-theme="spring"], [data-theme="summer"], [data-theme="spooky"], [data-theme="harvest"], [data-theme="cyberpunk"], [data-theme="cocoa"]) .bulb:nth-child(2n) {
@@ -303,7 +303,7 @@
       radial-gradient(5px 3.5px at 290px 250px, #a0461a 50%, transparent 51%);
     animation-duration: 18s;
   }
-  /* cyberpunk scanlines and a scan band: under the panels (z-index 0), on the same 360px slide */
+  /* cyberpunk scanlines sit under the panels, unlike the snow, so the lines never cross the names */
   [data-theme="cyberpunk"] body::after {
     content: "";
     position: fixed;
